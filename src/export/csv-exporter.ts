@@ -21,10 +21,12 @@ function orderRow(order: Order): string {
   ]);
 }
 
-export function exportOrdersCsv(requestedBy: string): { csv: string; truncated: boolean } {
+export async function exportOrdersCsv(
+  requestedBy: string,
+): Promise<{ csv: string; truncated: boolean }> {
   const orders = listOrders();
   const rows = orders.slice(0, config.csvExportMaxRows);
-  recordExport(requestedBy, rows.length);
+  await recordExport(requestedBy, rows.length);
   const header = "id,customer,status,total_cents,created_at";
   return {
     csv: [header, ...rows.map(orderRow)].join("\n"),

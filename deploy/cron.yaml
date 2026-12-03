@@ -16,3 +16,22 @@ spec:
               envFrom:
                 - secretRef:
                     name: orders-service
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: purge-audit
+spec:
+  schedule: "30 3 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: purge
+              image: ghcr.io/example/orders-service:latest
+              command: ["bun", "src/jobs/purge-audit.ts"]
+              envFrom:
+                - secretRef:
+                    name: orders-service

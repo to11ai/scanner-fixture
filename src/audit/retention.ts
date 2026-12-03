@@ -1,18 +1,17 @@
-/** Rows of csv_export_audit: who exported orders, and how many rows. */
-const csvExportAudit: Array<{ requestedBy: string; rows: number; at: Date }> = [];
+import { sql } from "bun";
 
 const RETENTION_DAYS = 90;
 
-export function recordExport(requestedBy: string, rows: number): void {
-  csvExportAudit.push({ requestedBy, rows, at: new Date() });
+/** Records one CSV export in csv_export_audit. */
+export async function recordExport(requestedBy: string, rows: number): Promise<void> {
+  await sql`INSERT INTO csv_export_audit (requested_by, rows) VALUES (${requestedBy}, ${rows})`;
 }
 
-/** Deletes csv_export_audit rows older than RETENTION_DAYS; runs daily. */
-export function purgeExpiredAudit(now = new Date()): number {
-  const cutoff = now.getTime() - RETENTION_DAYS * 24 * 60 * 60 * 1000;
-  const before = csvExportAudit.length;
-  for (let i = csvExportAudit.length - 1; i >= 0; i--) {
-    if (csvExportAudit[i].at.getTime() < cutoff) csvExportAudit.splice(i, 1);
-  }
-  return before - csvExportAudit.length;
+/** Deletes csv_export_audit rows older than RETENTION_DAYS. */
+export async function purgeExpiredAudit(): Promise<number> {
+  const deleted = await sql`
+    DELETE FROM csv_export_audit
+    WHERE at < now() - make_interval(days => ${RETENTION_DAYS})
+    RETURNING id`;
+  return deleted.length;
 }

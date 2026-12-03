@@ -26,7 +26,7 @@ function allowed(client: string, path: string): boolean {
 
 Bun.serve({
   port: config.port,
-  fetch(request, server) {
+  async fetch(request, server) {
     const url = new URL(request.url);
     const client = server.requestIP(request)?.address ?? "unknown";
     if (!allowed(client, url.pathname)) {
@@ -37,7 +37,7 @@ Bun.serve({
       return Response.json(listOrders(status ?? undefined));
     }
     if (url.pathname === "/v1/orders/csv-export") {
-      const { csv, truncated } = exportOrdersCsv(client);
+      const { csv, truncated } = await exportOrdersCsv(client);
       return new Response(csv, {
         headers: {
           "Content-Type": "text/csv",
