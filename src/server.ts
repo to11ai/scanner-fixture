@@ -5,7 +5,6 @@ import { getOrder, listOrders, type OrderStatus } from "./orders/store";
 /** Requests per minute per client, by path. */
 const RATE_LIMITS: Record<string, number> = {
   "/v1/orders": 60,
-  "/v1/orders/csv-export": 5,
   "/v1/orders/export": 5,
 };
 
