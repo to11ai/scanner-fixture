@@ -1,0 +1,20 @@
+version: 2.1
+
+jobs:
+  test:
+    docker:
+      - image: oven/bun:1.2
+    steps:
+      - checkout
+      - run: bun install
+      - run:
+          name: Unit tests
+          command: bun test src/orders src/reports
+      - run:
+          name: Export tests
+          command: bun test src/export/csv-exporter.test.ts
+
+workflows:
+  ci:
+    jobs:
+      - test

@@ -1,0 +1,18 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: nightly-csv-export
+spec:
+  schedule: "0 2 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: export
+              image: ghcr.io/example/orders-service:latest
+              command: ["bun", "src/jobs/nightly-csv-export.ts"]
+              envFrom:
+                - secretRef:
+                    name: orders-service

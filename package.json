@@ -1,0 +1,13 @@
+{
+  "name": "orders-service",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/server.ts",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "1.2.0",
+    "typescript": "5.7.3"
+  }
+}
