@@ -12,7 +12,6 @@ Configuration is read from the environment; `.env.example` lists every variable.
 
 ## Export
 
-`GET /v1/orders/csv-export` returns every order as CSV. A nightly job writes the
-same export to the reports bucket.
+`GET /v1/orders/export` returns every order as JSON.
 
 API reference: [docs/api.md](docs/api.md).
