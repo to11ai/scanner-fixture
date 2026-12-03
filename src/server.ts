@@ -1,11 +1,12 @@
 import { config } from "./config";
-import { exportOrdersCsv } from "./export/csv-exporter";
+import { exportOrdersJson } from "./export/json-exporter";
 import { getOrder, listOrders, type OrderStatus } from "./orders/store";
 
 /** Requests per minute per client, by path. */
 const RATE_LIMITS: Record<string, number> = {
   "/v1/orders": 60,
   "/v1/orders/csv-export": 5,
+  "/v1/orders/export": 5,
 };
 
 const hits = new Map<string, { count: number; windowStart: number }>();
@@ -36,14 +37,8 @@ Bun.serve({
       const status = url.searchParams.get("status") as OrderStatus | null;
       return Response.json(listOrders(status ?? undefined));
     }
-    if (url.pathname === "/v1/orders/csv-export") {
-      const { csv, truncated } = await exportOrdersCsv(client);
-      return new Response(csv, {
-        headers: {
-          "Content-Type": "text/csv",
-          ...(truncated ? { "X-Truncated": "true" } : {}),
-        },
-      });
+    if (url.pathname === "/v1/orders/export") {
+      return Response.json(exportOrdersJson());
     }
     const match = url.pathname.match(/^\/v1\/orders\/([^/]+)$/);
     if (match) {
