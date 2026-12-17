@@ -16,3 +16,5 @@ Configuration is read from the environment; `.env.example` lists every variable.
 same export to the reports bucket.
 
 API reference: [docs/api.md](docs/api.md).
+
+Audit rows are no longer purged by a scheduled job.
